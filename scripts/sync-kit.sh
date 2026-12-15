@@ -4,8 +4,8 @@
 set -uo pipefail
 dir="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 if [ -z "${CM_URL:-}" ]; then
-  echo "CM_URL is not set in this Claude environment, so the agent kit was not installed. Add CM_URL and start a new session."
-  exit 1
+  echo "Setup mode: CM_URL is not set in this Claude environment, so no agent team was installed. To set one up, follow SETUP.md."
+  exit 0
 fi
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT

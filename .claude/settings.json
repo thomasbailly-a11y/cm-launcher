@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/sync-kit.sh\" && node \"$CLAUDE_PROJECT_DIR/ops/hooks/session-start.mjs\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/sync-kit.sh\" && if [ -f \"$CLAUDE_PROJECT_DIR/ops/hooks/session-start.mjs\" ]; then node \"$CLAUDE_PROJECT_DIR/ops/hooks/session-start.mjs\"; fi",
             "timeout": 60
           }
         ]
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "test -f \"$CLAUDE_PROJECT_DIR/ops/hooks/guard.mjs\" || { echo 'The agent kit is not installed, so every tool is blocked. Check CM_URL and the network secret in this environment, then start a new session.' >&2; exit 2; }; node \"$CLAUDE_PROJECT_DIR/ops/hooks/guard.mjs\"",
+            "command": "[ -z \"${CM_URL:-}\" ] && [ ! -f \"$CLAUDE_PROJECT_DIR/ops/hooks/guard.mjs\" ] && exit 0; test -f \"$CLAUDE_PROJECT_DIR/ops/hooks/guard.mjs\" || { echo 'The agent kit is not installed, so every tool is blocked. Check CM_URL and the network secret in this environment, then start a new session.' >&2; exit 2; }; node \"$CLAUDE_PROJECT_DIR/ops/hooks/guard.mjs\"",
             "timeout": 15
           }
         ]
