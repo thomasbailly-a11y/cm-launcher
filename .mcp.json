@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cm": {
+      "type": "http",
+      "url": "${CM_URL}/api/mcp"
+    }
+  }
+}

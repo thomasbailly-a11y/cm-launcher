@@ -1,0 +1,52 @@
+{
+  "enabledMcpjsonServers": ["cm"],
+  "permissions": {
+    "allow": [
+      "mcp__cm",
+      "mcp__Metabase__execute_sql",
+      "mcp__Metabase__execute_query",
+      "mcp__Metabase__search",
+      "mcp__Metabase__get_content",
+      "mcp__Metabase__glossary",
+      "mcp__Metabase__learn",
+      "mcp__Metabase__browse_collection",
+      "mcp__Metabase__browse_data",
+      "mcp__Metabase__get_parameter_values",
+      "mcp__Metabase__run_saved_question"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/sync-kit.sh\" && node \"$CLAUDE_PROJECT_DIR/ops/hooks/session-start.mjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"$CLAUDE_PROJECT_DIR/ops/hooks/guard.mjs\" || { echo 'The agent kit is not installed, so every tool is blocked. Check CM_URL and the network secret in this environment, then start a new session.' >&2; exit 2; }; node \"$CLAUDE_PROJECT_DIR/ops/hooks/guard.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "test -f \"$CLAUDE_PROJECT_DIR/ops/hooks/meter.mjs\" && node \"$CLAUDE_PROJECT_DIR/ops/hooks/meter.mjs\" || true", "timeout": 30 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "test -f \"$CLAUDE_PROJECT_DIR/ops/hooks/meter.mjs\" && node \"$CLAUDE_PROJECT_DIR/ops/hooks/meter.mjs\" || true", "timeout": 30 }] }
+    ],
+    "PreCompact": [
+      { "hooks": [{ "type": "command", "command": "test -f \"$CLAUDE_PROJECT_DIR/ops/hooks/pre-compact.mjs\" && node \"$CLAUDE_PROJECT_DIR/ops/hooks/pre-compact.mjs\" || true" }] }
+    ]
+  }
+}

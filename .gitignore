@@ -1,0 +1,6 @@
+# Installed at session start from the dashboard (scripts/sync-kit.sh). Never commit them here.
+.claude/agents/
+.claude/skills/
+.claude/kit-version
+ops/
+.ops/
